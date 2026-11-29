@@ -51,7 +51,7 @@ export const config: SiteConfig = {
     address: "",
   },
 
-  registerEndpoint: "",
+  registerEndpoint: "/api/register",
 
   zaloGroups: [
     {

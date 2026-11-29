@@ -1,0 +1,5 @@
+# CSDL SQLite runtime và bản sao lưu cục bộ của hệ thống quản trị
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
