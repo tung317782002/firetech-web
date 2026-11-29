@@ -20,7 +20,7 @@ window.FIRETECH_CONFIG = {
     address: ""
   },
 
-  registerEndpoint: "",
+  registerEndpoint: "/api/register",
 
   zaloGroups: [
     {

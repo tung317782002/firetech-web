@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FireTech E&C — Hệ thống Quản trị Nội dung & CRM</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --ink: #0b1020;
+      --ink-2: #1c243c;
+      --purple: #31076f;
+      --ember: #f55828;
+      --ember-d: #d94416;
+      --teal: #0e9f77;
+      --amber: #e69500;
+      --red: #d12d3a;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --line: #e2e7f2;
+      --muted: #5c6684;
+      --radius: 12px;
+      --font: "Be Vietnam Pro", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--ember); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Login Screen */
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(135deg, #0b1020 0%, #31076f 65%, #f55828 100%); padding: 20px; }
+    .login-card { width: 100%; max-width: 410px; background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 25px 60px rgba(0,0,0,.38); }
+    .login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .login-brand .fe-badge { width: 38px; height: 38px; border-radius: 10px; background: #fff; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 900; font-size: 16px; }
+    .fe-f { color: var(--purple); }
+    .fe-e { color: var(--ember); }
+    .login-card h1 { font-size: 20px; margin: 0; font-weight: 800; }
+    .login-card p { color: var(--muted); margin: 4px 0 22px; font-size: 13px; }
+
+    /* App Layout */
+    .app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } .sidebar { position: static !important; height: auto !important; } }
+    .sidebar { background: var(--ink); color: #fff; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sb-head { padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,.1); display: flex; align-items: center; justify-content: space-between; }
+    .sb-logo { font-size: 18px; font-weight: 900; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; }
+    .sb-logo span.p { color: #b794f4; }
+    .sb-logo span.o { color: var(--ember); }
+    .sb-nav { padding: 12px 10px; display: grid; gap: 4px; flex: 1; align-content: start; }
+    .sb-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 10px 14px; border-radius: 10px; border: 0; background: transparent; color: #c4cce3; font-weight: 600; cursor: pointer; transition: .15s; }
+    .sb-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .sb-btn.active { background: var(--ember); color: #fff; }
+    .sb-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.16); color: #fff; }
+    .sb-foot { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.1); font-size: 12px; color: #9aa4c4; display: grid; gap: 8px; }
+
+    /* Topbar & Content */
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 30; }
+    .topbar-title { font-size: 17px; font-weight: 800; margin: 0; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .content { padding: 24px; max-width: 1440px; width: 100%; margin: 0 auto; }
+
+    /* Components */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid transparent; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; transition: .15s; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-ember { background: var(--ember); color: #fff; }
+    .btn-ember:hover:not(:disabled) { background: var(--ember-d); }
+    .btn-ink { background: var(--ink); color: #fff; }
+    .btn-ink:hover:not(:disabled) { background: var(--ink-2); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--line); color: var(--ink); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg); border-color: #c5cee0; }
+    .btn-danger { background: #fff0f1; border-color: #fad1d4; color: var(--red); }
+    .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(11,16,32,.04); margin-bottom: 18px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .card-title { font-size: 16px; font-weight: 800; margin: 0; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-val { font-size: 28px; font-weight: 900; margin: 4px 0; color: var(--ink); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 700; font-size: 12.5px; margin-bottom: 5px; color: var(--ink-2); }
+    .input, select, textarea { width: 100%; border: 1px solid #cdd4e4; border-radius: 8px; padding: 8px 12px; background: #fff; font-size: 13.5px; }
+    .input:focus, select:focus, textarea:focus { outline: 2px solid var(--purple); border-color: transparent; }
+    textarea { resize: vertical; min-height: 80px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #f9fafd; font-weight: 800; }
+    tr:hover td { background: #fbfcfe; }
+
+    .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; }
+    .pill-new { background: #fff0e8; color: var(--ember-d); }
+    .pill-contacted { background: #e6f2ff; color: #0055b3; }
+    .pill-consulting { background: #f2ebff; color: var(--purple); }
+    .pill-enrolled { background: #e3f8ef; color: #0b7a5b; }
+    .pill-archived { background: #eef1f7; color: var(--muted); }
+
+    .log-box { background: var(--ink); color: #d7e0f8; font-family: var(--mono); font-size: 12px; padding: 14px; border-radius: 10px; max-height: 360px; overflow-y: auto; white-space: pre-wrap; }
+    .toast { position: fixed; right: 24px; bottom: 24px; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,.25); z-index: 999; display: none; }
+    .toast.show { display: block; }
+    .preview-box { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: #fbfcfe; max-height: 520px; overflow-y: auto; }
+    .preview-box h1, .preview-box h2, .preview-box h3 { margin-top: 0; }
+    .media-thumb { width: 110px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #0b1020; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API = "/api/admin";
+    let state = {
+      token: localStorage.getItem("ft_admin_token") || "",
+      user: JSON.parse(localStorage.getItem("ft_admin_user") || "null"),
+      tab: "overview",
+      overview: null,
+      leads: [],
+      leadFilter: "all",
+      leadQuery: "",
+      news: [],
+      editingNews: null,
+      docs: [],
+      excelFiles: [],
+      docFilter: "all",
+      editingDoc: null,
+      topics: [],
+      editingTopic: null,
+      scenarios: [],
+      editingScenario: null,
+      mediaSlots: [],
+      mediaFilter: "all",
+      config: null,
+      integrations: null,
+      users: [],
+      snapshots: [],
+      audit: { logs: [], publishes: [] },
+      publishLog: "",
+      publishing: false
+    };
+
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.background = isErr ? "#d12d3a" : "#0b1020";
+      t.classList.add("show");
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (state.token) headers["Authorization"] = "Bearer " + state.token;
+      const res = await fetch(API + path, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && path !== "/login") {
+        logout();
+        throw new Error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
+      }
+      if (!res.ok) throw new Error(data.error || "Lỗi kết nối máy chủ (" + res.status + ")");
+      return data;
+    }
+
+    function logout() {
+      state.token = "";
+      state.user = null;
+      localStorage.removeItem("ft_admin_token");
+      localStorage.removeItem("ft_admin_user");
+      render();
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function slugify(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function switchTab(tab) {
+      state.tab = tab;
+      render();
+      try {
+        if (tab === "overview") {
+          state.overview = await api("/overview");
+        } else if (tab === "leads") {
+          const r = await api(`/leads?status=${encodeURIComponent(state.leadFilter)}&q=${encodeURIComponent(state.leadQuery)}`);
+          state.leads = r.leads;
+        } else if (tab === "news") {
+          const r = await api("/news");
+          state.news = r.news;
+        } else if (tab === "library") {
+          const r = await api("/library");
+          state.docs = r.docs;
+          state.excelFiles = r.excelFiles;
+        } else if (tab === "topics") {
+          const r = await api("/topics");
+          state.topics = r.topics;
+        } else if (tab === "scenarios") {
+          const r = await api("/scenarios");
+          state.scenarios = r.scenarios;
+        } else if (tab === "media") {
+          const r = await api("/media");
+          state.mediaSlots = r.mediaSlots;
+        } else if (tab === "settings") {
+          const [cfg, usr, snap, aud] = await Promise.all([api("/config"), api("/users"), api("/snapshots"), api("/audit")]);
+          state.config = cfg.config;
+          state.integrations = cfg.integrations;
+          state.users = usr.users;
+          state.snapshots = snap.snapshots;
+          state.audit = aud;
+        }
+        render();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function triggerPublish() {
+      if (state.publishing) return;
+      state.publishing = true;
+      state.publishLog = "Đang chạy quy trình kiểm định chất lượng (Quality Gate) và đóng gói website...\n";
+      render();
+      try {
+        const res = await api("/publish", { method: "POST" });
+        state.publishLog = res.log;
+        showToast("Đã xuất bản thành công ra https://firetech.edu.vn/ (" + (res.durationMs / 1000).toFixed(1) + "s)");
+        if (state.tab === "overview") state.overview = await api("/overview");
+      } catch (e) {
+        state.publishLog += "\n" + e.message;
+        showToast(e.message, true);
+      } finally {
+        state.publishing = false;
+        render();
+      }
+    }
+
+    async function triggerGitSync() {
+      const msg = prompt("Nhập nội dung commit (theo chuẩn Conventional Commits):", "content(web): cập nhật nội dung từ trang quản trị FireTech E&C");
+      if (!msg) return;
+      try {
+        const res = await api("/git-sync", { method: "POST", body: JSON.stringify({ message: msg }) });
+        showToast(res.message);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    /* ================================================================ RENDER GIAO DIỆN */
+    function render() {
+      const root = document.getElementById("root");
+      if (!state.token) {
+        root.innerHTML = `
+          <div class="login-wrap">
+            <form class="login-card" onsubmit="handleLogin(event)">
+              <div class="login-brand">
+                <div class="fe-badge"><span class="fe-f">F</span><span class="fe-e">E</span></div>
+                <div>
+                  <h1>FireTech E&amp;C Admin</h1>
+                </div>
+              </div>
+              <p>Hệ thống Quản trị Nội dung (CMS), Tri thức mở &amp; Khách hàng (CRM)</p>
+              <div class="field">
+                <label>Tên đăng nhập</label>
+                <input id="l-user" class="input" type="text" value="admin" required autocomplete="username">
+              </div>
+              <div class="field">
+                <label>Mật khẩu</label>
+                <input id="l-pass" class="input" type="password" placeholder="Nhập mật khẩu quản trị" required autocomplete="current-password">
+              </div>
+              <button class="btn btn-ember" style="width:100%;height:42px;margin-top:6px" type="submit">Đăng nhập hệ thống</button>
+              <p style="margin:16px 0 0;text-align:center;font-size:12px"><a href="/" target="_blank">← Quay về trang chủ firetech.edu.vn</a></p>
+            </form>
+          </div>
+        `;
+        return;
+      }
+
+      const kpi = state.overview?.kpi || {};
+      const tabs = [
+        { id: "overview", label: "📊 Tổng quan & Xuất bản" },
+        { id: "leads", label: "👥 Khách hàng (CRM)", badge: kpi.leadsNew || "" },
+        { id: "news", label: "📰 Tin tức & Hẹn giờ", badge: kpi.newsCount || "" },
+        { id: "library", label: "📚 Thư viện & File Excel", badge: kpi.docsCount || "" },
+        { id: "topics", label: "🎓 Đề tài NCKH", badge: kpi.topicsCount || "" },
+        { id: "scenarios", label: "🏢 Tình huống mô phỏng", badge: kpi.scenariosCount || "" },
+        { id: "media", label: "🖼️ Kho Media (WebP)", badge: kpi.mediaTotal || "" },
+        { id: "settings", label: "⚙️ Cấu hình & Bảo mật" }
+      ];
+
+      root.innerHTML = `
+        <div class="app">
+          <aside class="sidebar">
+            <div class="sb-head">
+              <a class="sb-logo" href="/admin/"><span class="p">Firetech</span><span class="o">E&amp;C</span> <small style="font-size:11px;opacity:.7;font-weight:600">CMS</small></a>
+            </div>
+            <nav class="sb-nav">
+              ${tabs.map(t => `
+                <button class="sb-btn ${state.tab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
+                  <span>${t.label}</span>
+                  ${t.badge !== "" && t.badge !== undefined ? `<span class="sb-badge">${t.badge}</span>` : ""}
+                </button>
+              `).join("")}
+            </nav>
+            <div class="sb-foot">
+              <div>Đang đăng nhập: <strong style="color:#fff">${esc(state.user?.displayName || state.user?.username)}</strong> (${esc(state.user?.role)})</div>
+              <div style="display:flex;gap:10px">
+                <a href="/" target="_blank" style="color:#ffd166">Xem Web ↗</a>
+                <a href="/tin-tuc/" target="_blank" style="color:#ffd166">Xem Tin tức ↗</a>
+                <a href="#" onclick="logout();return false" style="color:#ff8a8a;margin-left:auto">Đăng xuất</a>
+              </div>
+            </div>
+          </aside>
+
+          <div class="main">
+            <header class="topbar">
+              <h1 class="topbar-title">${tabs.find(t => t.id === state.tab)?.label || "Quản trị"}</h1>
+              <div class="topbar-actions">
+                <button class="btn btn-outline" onclick="triggerGitSync()">🔄 Đồng bộ GitHub</button>
+                <button class="btn btn-ember" onclick="triggerPublish()" ${state.publishing ? "disabled" : ""}>
+                  ${state.publishing ? "⏳ Đang kiểm định & xuất bản..." : "🚀 Xuất bản lên Web (1-Click Publish)"}
+                </button>
+              </div>
+            </header>
+
+            <div class="content">
+              ${state.publishLog ? `
+                <div class="card">
+                  <div class="card-head">
+                    <h2 class="card-title">Nhật ký Xuất bản & Kiểm định (Quality Gate)</h2>
+                    <button class="btn btn-outline btn-sm" onclick="state.publishLog='';render()">Đóng log</button>
+                  </div>
+                  <div class="log-box">${esc(state.publishLog)}</div>
+                </div>
+              ` : ""}
+              ${renderTabContent()}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.handleLogin = async function(e) {
+      e.preventDefault();
+      const username = document.getElementById("l-user").value.trim();
+      const password = document.getElementById("l-pass").value;
+      try {
+        const res = await api("/login", { method: "POST", body: JSON.stringify({ username, password }) });
+        state.token = res.token;
+        state.user = res.user;
+        localStorage.setItem("ft_admin_token", res.token);
+        localStorage.setItem("ft_admin_user", JSON.stringify(res.user));
+        showToast("Đăng nhập thành công!");
+        switchTab("overview");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    };
+
+    function renderTabContent() {
+      if (state.tab === "overview") return renderOverview();
+      if (state.tab === "leads") return renderLeads();
+      if (state.tab === "news") return renderNews();
+      if (state.tab === "library") return renderLibrary();
+      if (state.tab === "topics") return renderTopics();
+      if (state.tab === "scenarios") return renderScenarios();
+      if (state.tab === "media") return renderMedia();
+      if (state.tab === "settings") return renderSettings();
+      return "";
+    }
+
+    /* ---------------- 1. TỔNG QUAN ---------------- */
+    function renderOverview() {
+      const ov = state.overview;
+      if (!ov) return `<div class="card">Đang tải dữ liệu tổng quan...</div>`;
+      const k = ov.kpi;
+      const lp = ov.lastPublish;
+      return `
+        <div class="kpi-grid">
+          <div class="kpi" style="cursor:pointer" onclick="switchTab('leads')">
+            <div class="kpi-label">Khách hàng / Trao đổi (CRM)</div>
+            <div class="kpi-val">${k.leadsTotal}</div>
+            <div class="kpi-sub"><strong style="color:var(--ember)">${k.leadsNew} liên hệ mới</strong> · ${k.leadsEnrolled} học viên</div>
+          </div>
+          <div class="kpi" style="cursor:pointer" onclick="switchTab('news')">
+            <div class="kpi-label">Tin tức & Sự kiện</div>
+            <div class="kpi-val">${k.newsCount}</div>
+            <div class="kpi-sub">Tự động sinh RSS, Sitemap & JSON-LD</div>
+          </div>
+          <div class="kpi" style="cursor:pointer" onclick="switchTab('library')">
+            <div class="kpi-label">Tài liệu Thư viện mở</div>
+            <div class="kpi-val">${k.docsCount}</div>
+            <div class="kpi-sub">Công thức, Excel, Bài viết, Mẫu, Tiêu chuẩn</div>
+          </div>
+          <div class="kpi" style="cursor:pointer" onclick="switchTab('topics')">
+            <div class="kpi-label">Đề tài NCKH Sinh viên</div>
+            <div class="kpi-val">${k.topicsCount}</div>
+            <div class="kpi-sub">Lĩnh vực PCCC & Kiến trúc</div>
+          </div>
+          <div class="kpi" style="cursor:pointer" onclick="switchTab('scenarios')">
+            <div class="kpi-label">Tình huống mô phỏng</div>
+            <div class="kpi-val">${k.scenariosCount}</div>
+            <div class="kpi-sub">Case Studies dự án thực tế</div>
+          </div>
+          <div class="kpi" style="cursor:pointer" onclick="switchTab('media')">
+            <div class="kpi-label">Vị trí Media (WebP/MP4)</div>
+            <div class="kpi-val">${k.mediaTotal - k.mediaEmpty}/${k.mediaTotal}</div>
+            <div class="kpi-sub">${k.mediaEmpty === 0 ? "Đã lấp đầy 100% vị trí" : `Còn ${k.mediaEmpty} vị trí trống`}</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Trạng thái Xuất bản (Quality Gate)</h2>
+              <button class="btn btn-ember btn-sm" onclick="triggerPublish()">Xuất bản ngay</button>
+            </div>
+            ${lp ? `
+              <p style="margin:0 0 8px"><strong>Lần xuất bản cuối:</strong> ${new Date(lp.created_at).toLocaleString("vi-VN")} bởi <strong>${esc(lp.username)}</strong></p>
+              <p style="margin:0 0 12px"><strong>Kết quả:</strong> <span class="pill ${lp.status === 'ok' ? 'pill-enrolled' : 'pill-new'}">${lp.status === 'ok' ? 'ĐẠT 100% CHUẨN SEO & SỐ LIỆU' : 'CÓ LỖI KIỂM ĐỊNH'}</span> (${(lp.duration_ms / 1000).toFixed(1)} giây)</p>
+              <details>
+                <summary style="cursor:pointer;font-weight:700;color:var(--purple)">Xem chi tiết log kiểm định gần nhất</summary>
+                <div class="log-box" style="margin-top:10px">${esc(lp.log)}</div>
+              </details>
+            ` : `<p style="color:var(--muted)">Chưa có lịch sử xuất bản từ trang quản trị. Bấm "Xuất bản lên Web" để chạy kiểm định và phát hành.</p>`}
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Nhật ký hoạt động gần đây (Audit Log)</h2>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('settings')">Xem tất cả</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th><th>Chi tiết</th></tr></thead>
+                <tbody>
+                  ${(ov.recentAudit || []).map(a => `
+                    <tr>
+                      <td style="white-space:nowrap;color:var(--muted)">${new Date(a.created_at).toLocaleString("vi-VN")}</td>
+                      <td><strong>${esc(a.username)}</strong></td>
+                      <td><code>${esc(a.action)}</code></td>
+                      <td>${esc(a.target)} — ${esc(a.detail)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- 2. CRM KHÁCH HÀNG ---------------- */
+    const LEAD_STATUS = {
+      new: { label: "Mới", cls: "pill-new" },
+      contacted: { label: "Đã liên hệ", cls: "pill-contacted" },
+      consulting: { label: "Đang tư vấn", cls: "pill-consulting" },
+      enrolled: { label: "Học viên / Đối tác", cls: "pill-enrolled" },
+      archived: { label: "Lưu trữ", cls: "pill-archived" }
+    };
+
+    function renderLeads() {
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              ${[["all", "Tất cả"], ...Object.entries(LEAD_STATUS).map(([k, v]) => [k, v.label])].map(([k, label]) => `
+                <button class="btn ${state.leadFilter === k ? "btn-ink" : "btn-outline"} btn-sm" onclick="filterLeads('${k}')">${label}</button>
+              `).join("")}
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input class="input" style="width:240px" placeholder="Tìm tên, SĐT, nội dung..." value="${esc(state.leadQuery)}" oninput="state.leadQuery=this.value;loadLeadsDebounced()">
+              <button class="btn btn-teal btn-sm" onclick="exportLeadsCsv()">📥 Xuất CSV / Excel</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Thời gian</th>
+                  <th>Họ và tên</th>
+                  <th>Số điện thoại</th>
+                  <th>Nội dung trao đổi / Đề tài</th>
+                  <th>Trạng thái</th>
+                  <th>Ghi chú tư vấn nội bộ</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.leads.length === 0 ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:28px">Chưa có khách hàng đăng ký nào trong bộ lọc này.</td></tr>` : ""}
+                ${state.leads.map(l => {
+                  const zaloPhone = String(l.phone || "").replace(/^\+84/, "0");
+                  return `
+                    <tr>
+                      <td><strong>#${l.id}</strong></td>
+                      <td style="white-space:nowrap;color:var(--muted)">${new Date(l.created_at).toLocaleString("vi-VN")}</td>
+                      <td><strong>${esc(l.name)}</strong></td>
+                      <td style="white-space:nowrap">
+                        <strong>${esc(l.phone)}</strong>
+                        <div style="margin-top:4px;display:flex;gap:6px">
+                          <a class="btn btn-outline btn-sm" style="height:24px;padding:0 8px;font-size:11px" href="https://zalo.me/${esc(zaloPhone)}" target="_blank">Zalo ↗</a>
+                          <a class="btn btn-outline btn-sm" style="height:24px;padding:0 8px;font-size:11px" href="tel:${esc(l.phone)}">Gọi</a>
+                        </div>
+                      </td>
+                      <td style="max-width:280px">${esc(l.note || l.course || "—")}</td>
+                      <td>
+                        <select onchange="updateLead(${l.id}, this.value, document.getElementById('lnote-${l.id}').value)" style="width:145px;padding:5px 8px">
+                          ${Object.entries(LEAD_STATUS).map(([k, v]) => `<option value="${k}" ${l.status === k ? "selected" : ""}>${v.label}</option>`).join("")}
+                        </select>
+                      </td>
+                      <td>
+                        <div style="display:flex;gap:6px">
+                          <input id="lnote-${l.id}" class="input" style="min-width:170px;padding:5px 8px" value="${esc(l.admin_note || "")}" placeholder="Ghi chú chăm sóc...">
+                          <button class="btn btn-outline btn-sm" onclick="updateLead(${l.id}, '${l.status}', document.getElementById('lnote-${l.id}').value)">Lưu</button>
+                        </div>
+                      </td>
+                      <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteLead(${l.id})">Xóa</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.filterLeads = function(st) { state.leadFilter = st; switchTab("leads"); };
+    window.loadLeadsDebounced = function() {
+      clearTimeout(window._leadT);
+      window._leadT = setTimeout(() => switchTab("leads"), 300);
+    };
+    window.updateLead = async function(id, status, admin_note) {
+      try {
+        await api("/leads", { method: "PATCH", body: JSON.stringify({ id, status, admin_note }) });
+        showToast("Đã cập nhật thông tin khách hàng #" + id);
+        switchTab("leads");
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.deleteLead = async function(id) {
+      if (!confirm("Bạn có chắc muốn xóa liên hệ #" + id + "?")) return;
+      try {
+        await api("/leads?id=" + id, { method: "DELETE" });
+        showToast("Đã xóa liên hệ #" + id);
+        switchTab("leads");
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.exportLeadsCsv = function() {
+      const rows = [["ID", "Thoi gian", "Ho ten", "So dien thoai", "Noi dung", "Trang thai", "Ghi chu noi bo"]];
+      state.leads.forEach(l => {
+        rows.push([l.id, l.created_at, `"${(l.name || "").replace(/"/g, '""')}"`, l.phone, `"${(l.note || "").replace(/"/g, '""')}"`, l.status, `"${(l.admin_note || "").replace(/"/g, '""')}"`]);
+      });
+      const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `khach-hang-firetech-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    };
+
+    /* ---------------- 3. QUẢN TRỊ TIN TỨC MARKDOWN ---------------- */
+    function renderNews() {
+      const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+      const ed = state.editingNews;
+      return `
+        ${ed ? `
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">${ed.oldFile ? "Chỉnh sửa bài tin: " + esc(ed.oldFile) : "Thêm bài tin tức mới"}</h2>
+              <button class="btn btn-outline btn-sm" onclick="state.editingNews=null;render()">Đóng trình soạn thảo</button>
+            </div>
+            <div class="grid-2">
+              <div>
+                <div class="field">
+                  <label>Tiêu đề bài tin (tieu_de) *</label>
+                  <input id="n-title" class="input" value="${esc(ed.title)}" oninput="onNewsTitleInput(this.value)">
+                </div>
+                <div class="grid-3">
+                  <div class="field">
+                    <label>Ngày đăng (YYYY-MM-DD) *</label>
+                    <input id="n-date" class="input" type="date" value="${esc(ed.date || today)}">
+                  </div>
+                  <div class="field">
+                    <label>Đường dẫn tĩnh (slug) *</label>
+                    <input id="n-slug" class="input" value="${esc(ed.slug)}" placeholder="vd: quy-chuan-moi">
+                  </div>
+                  <div class="field">
+                    <label>Nhãn chuyên mục (nhan)</label>
+                    <input id="n-tag" class="input" value="${esc(ed.tag)}" placeholder="vd: Tiêu chuẩn, Phần mềm">
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Tóm tắt 1–2 câu (tom_tat — dùng cho thẻ tin &amp; mô tả SEO) *</label>
+                  <textarea id="n-sum" rows="2">${esc(ed.summary)}</textarea>
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label>Đường dẫn ảnh bìa (anh — tự động chuyển WebP)</label>
+                    <div style="display:flex;gap:6px">
+                      <input id="n-img" class="input" value="${esc(ed.image)}" placeholder="tin-tuc/ten-anh.webp">
+                      <label class="btn btn-outline" style="cursor:pointer;margin:0">
+                        Tải ảnh
+                        <input type="file" accept="image/*" style="display:none" onchange="uploadNewsImage(this)">
+                      </label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Mô tả ảnh bằng tiếng Việt (anh_alt — bắt buộc khi có ảnh)</label>
+                    <input id="n-alt" class="input" value="${esc(ed.imageAlt)}" placeholder="Mô tả nội dung hình ảnh cho SEO...">
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Nguồn tham khảo (nguon — không bắt buộc)</label>
+                  <input id="n-src" class="input" value="${esc(ed.source)}" placeholder="vd: NIST / Thunderhead Engineering">
+                </div>
+                <div class="field">
+                  <label>Nội dung bài viết (Markdown: dùng ## cho tiêu đề phụ, - cho danh sách, **in đậm**) *</label>
+                  <textarea id="n-body" rows="12" style="font-family:var(--mono)" oninput="updateNewsPreview()">${esc(ed.body)}</textarea>
+                </div>
+                <div style="display:flex;gap:10px">
+                  <button class="btn btn-ember" onclick="saveNewsItem()">💾 Lưu bài tin tức</button>
+                  <button class="btn btn-ink" onclick="saveNewsItem(true)">🚀 Lưu &amp; Xuất bản ngay</button>
+                </div>
+              </div>
+              <div>
+                <label style="display:block;font-weight:700;font-size:12.5px;margin-bottom:5px">Xem trước nội dung bài tin (Live Preview)</label>
+                <div id="n-preview" class="preview-box"></div>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Danh sách bài Tin tức (${state.news.length} bài)</h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:12.5px">Bài có ngày đăng ở tương lai sẽ ở trạng thái "Hẹn giờ" và tự động hiển thị đúng ngày lúc 00:10 giờ Việt Nam.</p>
+            </div>
+            <button class="btn btn-ember" onclick="openNewNews()">+ Viết bài tin mới</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ngày đăng</th><th>Trạng thái</th><th>Nhãn</th><th>Tiêu đề &amp; Tóm tắt</th><th>Đường dẫn</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                ${state.news.map((n, idx) => {
+                  const isScheduled = n.date > today;
+                  return `
+                    <tr>
+                      <td style="white-space:nowrap"><strong>${esc(n.date)}</strong></td>
+                      <td><span class="pill ${isScheduled ? "pill-consulting" : "pill-enrolled"}">${isScheduled ? "⏰ Hẹn giờ" : "✓ Đã hiển thị"}</span></td>
+                      <td>${esc(n.tag || "—")}</td>
+                      <td>
+                        <strong>${esc(n.title)}</strong>
+                        <div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(n.summary)}</div>
+                      </td>
+                      <td><a href="/tin-tuc/${esc(n.slug)}/" target="_blank"><code>/tin-tuc/${esc(n.slug)}/</code> ↗</a></td>
+                      <td style="white-space:nowrap">
+                        <button class="btn btn-outline btn-sm" onclick="editNews(${idx})">Sửa</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteNews('${esc(n.file)}')">Xóa</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openNewNews = function() {
+      const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+      state.editingNews = { oldFile: "", date: today, slug: "", title: "", summary: "", tag: "Kỹ thuật mô phỏng", image: "", imageAlt: "", source: "", body: "## Mở đầu\n\nNội dung bài viết..." };
+      render();
+      setTimeout(updateNewsPreview, 20);
+    };
+    window.editNews = function(idx) {
+      const n = state.news[idx];
+      state.editingNews = { ...n, oldFile: n.file };
+      render();
+      setTimeout(updateNewsPreview, 20);
+    };
+    window.onNewsTitleInput = function(val) {
+      if (state.editingNews && !state.editingNews.oldFile) {
+        document.getElementById("n-slug").value = slugify(val);
+      }
+      updateNewsPreview();
+    };
+    window.updateNewsPreview = function() {
+      const box = document.getElementById("n-preview");
+      if (!box) return;
+      const title = document.getElementById("n-title")?.value || "";
+      const sum = document.getElementById("n-sum")?.value || "";
+      const img = document.getElementById("n-img")?.value || "";
+      const body = document.getElementById("n-body")?.value || "";
+      const htmlBody = esc(body)
+        .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+        .replace(/^## (.+)$/gm, "<h2>$1</h2>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n\n+/g, "</p><p>");
+      box.innerHTML = `
+        <h2 style="font-size:20px;margin-bottom:8px">${esc(title)}</h2>
+        <p style="color:var(--muted);font-style:italic">${esc(sum)}</p>
+        ${img ? `<img src="/${esc(img)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin:10px 0" onerror="this.style.display='none'">` : ""}
+        <div style="line-height:1.65"><p>${htmlBody}</p></div>
+      `;
+    };
+    window.uploadNewsImage = async function(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        showToast("Đang tải ảnh và tự động chuyển sang chuẩn WebP...");
+        const base64 = await fileToBase64(file);
+        const res = await api("/upload", { method: "POST", body: JSON.stringify({ folder: "tin-tuc", fileName: file.name, base64 }) });
+        document.getElementById("n-img").value = res.src;
+        showToast(`Đã tạo ảnh WebP: ${res.src} (${res.width}×${res.height})`);
+        updateNewsPreview();
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.saveNewsItem = async function(andPublish = false) {
+      const payload = {
+        oldFile: state.editingNews?.oldFile || "",
+        title: document.getElementById("n-title").value,
+        date: document.getElementById("n-date").value,
+        slug: document.getElementById("n-slug").value,
+        tag: document.getElementById("n-tag").value,
+        summary: document.getElementById("n-sum").value,
+        image: document.getElementById("n-img").value,
+        imageAlt: document.getElementById("n-alt").value,
+        source: document.getElementById("n-src").value,
+        body: document.getElementById("n-body").value
+      };
+      try {
+        const res = await api("/news", { method: "POST", body: JSON.stringify(payload) });
+        state.news = res.news;
+        state.editingNews = null;
+        showToast("Đã lưu bài tin: " + res.file);
+        render();
+        if (andPublish) triggerPublish();
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.deleteNews = async function(file) {
+      if (!confirm("Xóa bài tin tức " + file + "?")) return;
+      try {
+        const res = await api("/news?file=" + encodeURIComponent(file), { method: "DELETE" });
+        state.news = res.news;
+        showToast("Đã xóa " + file);
+        render();
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    /* ---------------- 4. QUẢN TRỊ THƯ VIỆN MỞ & FILE EXCEL ---------------- */
+    const DOC_TYPES = {
+      all: "Tất cả",
+      article: "Bài viết kỹ thuật",
+      excel: "Bảng tính Excel",
+      formula: "Công thức & Máy tính",
+      template: "Mẫu & Checklist",
+      standard: "Tiêu chuẩn"
+    };
+
+    function renderLibrary() {
+      const shown = state.docFilter === "all" ? state.docs : state.docs.filter(d => d.type === state.docFilter);
+      const ed = state.editingDoc;
+      return `
+        ${ed ? `
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">${ed._isNew ? "Thêm tài liệu Thư viện mở" : "Chỉnh sửa tài liệu: " + esc(ed.id)}</h2>
+              <button class="btn btn-outline btn-sm" onclick="state.editingDoc=null;render()">Đóng</button>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Mã tài liệu (id) *</label>
+                <input id="d-id" class="input" value="${esc(ed.id)}" ${ed._isNew ? "" : "readonly"}>
+              </div>
+              <div class="field">
+                <label>Loại tài liệu (type) *</label>
+                <select id="d-type" onchange="state.editingDoc.type=this.value;render()">
+                  ${Object.entries(DOC_TYPES).filter(([k]) => k !== "all").map(([k, v]) => `<option value="${k}" ${ed.type === k ? "selected" : ""}>${v}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label>Thẻ chủ đề (cách nhau bằng dấu phẩy: FDS, Khói và nhiệt, Thoát nạn, Pathfinder, Revit/BIM, Tiêu chuẩn)</label>
+                <input id="d-tags" class="input" value="${esc((ed.tags || []).join(", "))}">
+              </div>
+            </div>
+            <div class="field">
+              <label>Tiêu đề tài liệu *</label>
+              <input id="d-title" class="input" value="${esc(ed.title)}">
+            </div>
+            <div class="field">
+              <label>Mô tả ngắn *</label>
+              <textarea id="d-desc" rows="2">${esc(ed.desc)}</textarea>
+            </div>
+            ${ed.type === "article" ? `
+              <div class="field">
+                <label>Thời lượng đọc (vd: 6 phút đọc)</label>
+                <input id="d-read" class="input" value="${esc(ed.read || "5 phút đọc")}">
+              </div>
+              <div class="field">
+                <label>Nội dung bài viết (mỗi đoạn văn trên 1 dòng)</label>
+                <textarea id="d-body" rows="8">${esc((ed.body || []).join("\n\n"))}</textarea>
+              </div>
+            ` : ""}
+            ${ed.type === "template" ? `
+              <div class="field">
+                <label>Số mục (vd: 8 mục)</label>
+                <input id="d-read" class="input" value="${esc(ed.read || "8 mục")}">
+              </div>
+              <div class="field">
+                <label>Danh sách các mục cần kiểm tra (mỗi mục trên 1 dòng)</label>
+                <textarea id="d-items" rows="8">${esc((ed.items || []).join("\n"))}</textarea>
+              </div>
+            ` : ""}
+            ${ed.type === "excel" ? `
+              <div class="field">
+                <label>Tên file Excel (.xlsx trong thư mục assets/downloads/)</label>
+                <div style="display:flex;gap:8px">
+                  <select id="d-file">
+                    ${state.excelFiles.map(f => `<option value="${esc(f)}" ${ed.file === f ? "selected" : ""}>${esc(f)}</option>`).join("")}
+                  </select>
+                  <label class="btn btn-outline" style="cursor:pointer;margin:0">
+                    📤 Tải file .xlsx mới
+                    <input type="file" accept=".xlsx" style="display:none" onchange="uploadExcelFile(this)">
+                  </label>
+                </div>
+              </div>
+            ` : ""}
+            ${ed.type === "formula" ? `
+              <div class="grid-2">
+                <div class="field"><label>Biểu thức công thức</label><textarea id="d-formula" rows="2">${esc(ed.formula || "")}</textarea></div>
+                <div class="field"><label>Mã máy tính nhanh (hrr, dstar, rset, flow, vis)</label><input id="d-calc" class="input" value="${esc(ed.calc || "hrr")}"></div>
+              </div>
+              <div class="field"><label>Ghi chú đơn vị / hệ số</label><input id="d-note" class="input" value="${esc(ed.note || "")}"></div>
+            ` : ""}
+            ${ed.type === "standard" ? `
+              <div class="grid-2">
+                <div class="field"><label>Mã hiệu ngắn (vd: QCVN 06, NFPA 101)</label><input id="d-code" class="input" value="${esc(ed.code || "")}"></div>
+                <div class="field"><label>Phạm vi áp dụng</label><input id="d-scope" class="input" value="${esc(ed.scope || "")}"></div>
+              </div>
+            ` : ""}
+            <button class="btn btn-ember" onclick="saveDocItem()">💾 Lưu vào Thư viện</button>
+          </div>
+        ` : ""}
+
+        <div class="card">
+          <div class="card-head">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${Object.entries(DOC_TYPES).map(([k, v]) => `
+                <button class="btn ${state.docFilter === k ? "btn-ink" : "btn-outline"} btn-sm" onclick="state.docFilter='${k}';render()">${v}</button>
+              `).join("")}
+            </div>
+            <button class="btn btn-ember btn-sm" onclick="openNewDoc()">+ Thêm tài liệu mới</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã ID</th><th>Loại</th><th>Tiêu đề &amp; Mô tả</th><th>Chủ đề</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                ${shown.map(d => `
+                  <tr>
+                    <td><code>${esc(d.id)}</code></td>
+                    <td><span class="pill pill-consulting">${esc(DOC_TYPES[d.type] || d.type)}</span></td>
+                    <td><strong>${esc(d.title)}</strong><div style="color:var(--muted);font-size:12px">${esc(d.desc)}</div></td>
+                    <td>${(d.tags || []).map(t => `<span class="pill pill-archived" style="margin:2px">${esc(t)}</span>`).join("")}</td>
+                    <td style="white-space:nowrap">
+                      <button class="btn btn-outline btn-sm" onclick="editDoc('${esc(d.id)}')">Sửa</button>
+                      <button class="btn btn-danger btn-sm" onclick="deleteDoc('${esc(d.id)}')">Xóa</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openNewDoc = function() {
+      state.editingDoc = { _isNew: true, id: "bv-moi-" + Date.now().toString().slice(-3), type: "article", title: "", desc: "", tags: ["FDS"], read: "5 phút đọc", body: ["Đoạn 1...", "Đoạn 2..."] };
+      render();
+    };
+    window.editDoc = function(id) {
+      const found = state.docs.find(d => d.id === id);
+      if (found) { state.editingDoc = JSON.parse(JSON.stringify(found)); render(); }
+    };
+    window.uploadExcelFile = async function(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const base64 = await fileToBase64(file);
+        const res = await api("/excel", { method: "POST", body: JSON.stringify({ fileName: file.name, base64 }) });
+        state.excelFiles = res.excelFiles;
+        if (state.editingDoc) state.editingDoc.file = res.fileName;
+        showToast("Đã tải lên và nhúng Base64 tệp Excel: " + res.fileName);
+        render();
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.saveDocItem = async function() {
+      const type = document.getElementById("d-type").value;
+      const item = {
+        id: document.getElementById("d-id").value.trim(),
+        type,
+        title: document.getElementById("d-title").value.trim(),
+        desc: document.getElementById("d-desc").value.trim(),
+        tags: document.getElementById("d-tags").value.split(",").map(s => s.trim()).filter(Boolean)
+      };
+      if (type === "article") {
+        item.read = document.getElementById("d-read").value.trim();
+        item.body = document.getElementById("d-body").value.split(/\n\n+/).map(s => s.trim()).filter(Boolean);
+      } else if (type === "template") {
+        item.read = document.getElementById("d-read").value.trim();
+        item.items = document.getElementById("d-items").value.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      } else if (type === "excel") {
+        item.file = document.getElementById("d-file").value;
+      } else if (type === "formula") {
+        item.formula = document.getElementById("d-formula").value.trim();
+        item.note = document.getElementById("d-note").value.trim();
+        item.calc = document.getElementById("d-calc").value.trim();
+      } else if (type === "standard") {
+        item.code = document.getElementById("d-code").value.trim();
+        item.scope = document.getElementById("d-scope").value.trim();
+      }
+      const next = [...state.docs];
+      const idx = next.findIndex(d => d.id === item.id);
+      if (idx >= 0) next[idx] = item; else next.push(item);
+      try {
+        await api("/library", { method: "PUT", body: JSON.stringify({ docs: next }) });
+        state.docs = next;
+        state.editingDoc = null;
+        showToast("Đã lưu tài liệu thư viện (Bấm 'Xuất bản lên Web' để áp dụng ra trang chủ).");
+        render();
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.deleteDoc = async function(id) {
+      if (!confirm("Xóa tài liệu " + id + "?")) return;
+      const next = state.docs.filter(d => d.id !== id);
+      try {
+        await api("/library", { method: "PUT", body: JSON.stringify({ docs: next }) });
+        state.docs = next;
+        showToast("Đã xóa tài liệu " + id);
+        render();
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    /* ---------------- 5. QUẢN TRỊ ĐỀ TÀI NCKH ---------------- */
+    function renderTopics() {
+      const ed = state.editingTopic;
+      return `
+        ${ed ? `
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">${ed._isNew ? "Thêm đề tài NCKH mới" : "Chỉnh sửa đề tài: " + esc(ed.id)}</h2>
+              <button class="btn btn-outline btn-sm" onclick="state.editingTopic=null;render()">Đóng</button>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>Mã đề tài (id) *</label><input id="t-id" class="input" value="${esc(ed.id)}"></div>
+              <div class="field">
+                <label>Lĩnh vực *</label>
+                <select id="t-field">
+                  <option value="PCCC" ${ed.field === "PCCC" ? "selected" : ""}>PCCC</option>
+                  <option value="Kiến trúc" ${ed.field === "Kiến trúc" ? "selected" : ""}>Kiến trúc</option>
+                </select>
+              </div>
+              <div class="field"><label>Phần mềm (PyroSim, FDS, Pathfinder)</label><input id="t-tools" class="input" value="${esc((ed.tools || []).join(", "))}"></div>
+            </div>
+            <div class="field"><label>Tên đề tài *</label><input id="t-title" class="input" value="${esc(ed.title)}"></div>
+            <div class="field"><label>Tóm tắt nội dung *</label><textarea id="t-sum" rows="3">${esc(ed.summary)}</textarea></div>
+            <div class="grid-2">
+              <div class="field"><label>Kết quả cần đạt (mỗi dòng 1 ý) *</label><textarea id="t-out" rows="4">${esc((ed.outcomes || []).join("\n"))}</textarea></div>
+              <div class="field"><label>Tiêu chuẩn tham chiếu *</label><input id="t-std" class="input" value="${esc(ed.standards)}"></div>
+            </div>
+            <button class="btn btn-ember" onclick="saveTopicItem()">💾 Lưu Đề tài NCKH</button>
+          </div>
+        ` : ""}
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Danh sách Đề tài Nghiên cứu khoa học (${state.topics.length} đề tài)</h2>
+            <button class="btn btn-ember btn-sm" onclick="openNewTopic()">+ Thêm đề tài mới</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã</th><th>Lĩnh vực</th><th>Phần mềm</th><th>Tên đề tài &amp; Tóm tắt</th><th>Tiêu chuẩn</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                ${state.topics.map(t => `
+                  <tr>
+                    <td><code>${esc(t.id)}</code></td>
+                    <td><span class="pill ${t.field === 'PCCC' ? 'pill-new' : 'pill-consulting'}">${esc(t.field)}</span></td>
+                    <td>${(t.tools || []).join(", ")}</td>
+                    <td><strong>${esc(t.title)}</strong><div style="color:var(--muted);font-size:12px">${esc(t.summary)}</div></td>
+                    <td>${esc(t.standards)}</td>
+                    <td style="white-space:nowrap">
+                      <button class="btn btn-outline btn-sm" onclick="editTopic('${esc(t.id)}')">Sửa</button>
+                      <button class="btn btn-danger btn-sm" onclick="deleteTopic('${esc(t.id)}')">Xóa</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openNewTopic = function() {
+      state.editingTopic = { _isNew: true, id: "de-tai-" + Date.now().toString().slice(-3), title: "", field: "PCCC", tools: ["PyroSim", "FDS"], summary: "", outcomes: ["Kết quả 1", "Kết quả 2"], standards: "QCVN 06:2022/BXD, NFPA 92" };
+      render();
+    };
+    window.editTopic = function(id) {
+      const f = state.topics.find(t => t.id === id);
+      if (f) { state.editingTopic = JSON.parse(JSON.stringify(f)); render(); }
+    };
+    window.saveTopicItem = async function() {
+      const item = {
+        id: document.getElementById("t-id").value.trim(),
+        title: document.getElementById("t-title").value.trim(),
+        field: document.getElementById("t-field").value,
+        tools: document.getElementById("t-tools").value.split(",").map(s => s.trim()).filter(Boolean),
+        summary: document.getElementById("t-sum").value.trim(),
+        outcomes: document.getElementById("t-out").value.split(/\n+/).map(s => s.trim()).filter(Boolean),
+        standards: document.getElementById("t-std").value.trim()
+      };
+      const next = [...state.topics];
+      const idx = next.findIndex(t => t.id === item.id);
+      if (idx >= 0) next[idx] = item; else next.push(item);
+      try {
+        await api("/topics", { method: "PUT", body: JSON.stringify({ topics: next }) });
+        state.topics = next;
+        state.editingTopic = null;
+        showToast("Đã lưu danh sách đề tài NCKH.");
+        render();
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.deleteTopic = async function(id) {
+      if (!confirm("Xóa đề tài " + id + "?")) return;
+      const next = state.topics.filter(t => t.id !== id);
+      try {
+        await api("/topics", { method: "PUT", body: JSON.stringify({ topics: next }) });
+        state.topics = next;
+        showToast("Đã xóa đề tài " + id);
+        render();
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    /* ---------------- 6. QUẢN TRỊ TÌNH HUỐNG MÔ PHỎNG (CASE STUDIES) ---------------- */
+    function renderScenarios() {
+      const ed = state.editingScenario;
+      return `
+        ${ed ? `
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Chỉnh sửa Tình huống mô phỏng: ${esc(ed.name)}</h2>
+              <button class="btn btn-outline btn-sm" onclick="state.editingScenario=null;render()">Đóng</button>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Mã tình huống (id)</label><input id="sc-id" class="input" value="${esc(ed.id)}" readonly></div>
+              <div class="field"><label>Tên công trình / tình huống *</label><input id="sc-name" class="input" value="${esc(ed.name)}"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Tổng quan: Nội dung mô phỏng chính *</label><textarea id="sc-ov-c" rows="2">${esc(ed.overview?.content || "")}</textarea></div>
+              <div class="field"><label>Tổng quan: Kết luận chính *</label><textarea id="sc-ov-k" rows="2">${esc(ed.overview?.conclusion || "")}</textarea></div>
+            </div>
+            <div class="field"><label>Bối cảnh công trình *</label><textarea id="sc-ctx" rows="2">${esc(ed.context)}</textarea></div>
+            <div class="grid-3">
+              <div class="field"><label>Nội dung mô phỏng (mỗi ý 1 dòng) *</label><textarea id="sc-sim" rows="6">${esc((ed.simulation || []).join("\n"))}</textarea></div>
+              <div class="field"><label>Kết quả quan sát (mỗi ý 1 dòng) *</label><textarea id="sc-obs" rows="6">${esc((ed.observations || []).join("\n"))}</textarea></div>
+              <div class="field"><label>Bài học rút ra (mỗi ý 1 dòng) *</label><textarea id="sc-les" rows="6">${esc((ed.lessons || []).join("\n"))}</textarea></div>
+            </div>
+            <div class="field"><label>Bài học bổ sung (không bắt buộc)</label><textarea id="sc-ext" rows="2">${esc(ed.extra || "")}</textarea></div>
+            <button class="btn btn-ember" onclick="saveScenarioItem()">💾 Lưu Tình huống mô phỏng</button>
+          </div>
+        ` : ""}
+        <div class="card">
+          <div class="card-head"><h2 class="card-title">Danh sách Tình huống mô phỏng thực tế (${state.scenarios.length} dự án)</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã</th><th>Tên công trình</th><th>Nội dung mô phỏng chính</th><th>Kết luận chính</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                ${state.scenarios.map(s => `
+                  <tr>
+                    <td><code>${esc(s.id)}</code></td>
+                    <td><strong>${esc(s.name)}</strong></td>
+                    <td>${esc(s.overview?.content)}</td>
+                    <td>${esc(s.overview?.conclusion)}</td>
+                    <td><button class="btn btn-outline btn-sm" onclick="editScenario('${esc(s.id)}')">Sửa chi tiết</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.editScenario = function(id) {
+      const s = state.scenarios.find(x => x.id === id);
+      if (s) { state.editingScenario = JSON.parse(JSON.stringify(s)); render(); }
+    };
+    window.saveScenarioItem = async function() {
+      const id = document.getElementById("sc-id").value.trim();
+      const item = {
+        id,
+        name: document.getElementById("sc-name").value.trim(),
+        overview: {
+          content: document.getElementById("sc-ov-c").value.trim(),
+          conclusion: document.getElementById("sc-ov-k").value.trim()
+        },
+        context: document.getElementById("sc-ctx").value.trim(),
+        simulation: document.getElementById("sc-sim").value.split(/\n+/).map(s => s.trim()).filter(Boolean),
+        observations: document.getElementById("sc-obs").value.split(/\n+/).map(s => s.trim()).filter(Boolean),
+        lessons: document.getElementById("sc-les").value.split(/\n+/).map(s => s.trim()).filter(Boolean),
+      };
+      const ext = document.getElementById("sc-ext").value.trim();
+      if (ext) item.extra = ext;
+      const next = state.scenarios.map(s => s.id === id ? item : s);
+      try {
+        await api("/scenarios", { method: "PUT", body: JSON.stringify({ scenarios: next }) });
+        state.scenarios = next;
+        state.editingScenario = null;
+        showToast("Đã cập nhật tình huống mô phỏng: " + item.name);
+        render();
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    /* ---------------- 7. TRUNG TÂM MEDIA (TỰ ĐỘNG NÉN WEBP) ---------------- */
+    function mediaThumbSrc(m) {
+      if (!m || !m.src) return "/favicon.svg";
+      if (m.src.startsWith("data:") || m.src.startsWith("http")) return m.src;
+      const p = m.poster || m.src.replace(/\.mp4$/i, "-poster.jpg");
+      return "/" + p.replace(/^\/+/, "");
+    }
+
+    function renderMedia() {
+      const slots = state.mediaFilter === "all" ? state.mediaSlots : state.mediaSlots.filter(m => m.kind === state.mediaFilter);
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${[["all", "Tất cả (" + state.mediaSlots.length + ")"], ["image", "Hình ảnh WebP"], ["video", "Video MP4"], ["youtube", "YouTube"]].map(([k, l]) => `
+                <button class="btn ${state.mediaFilter === k ? "btn-ink" : "btn-outline"} btn-sm" onclick="state.mediaFilter='${k}';render()">${l}</button>
+              `).join("")}
+            </div>
+            <button class="btn btn-ember btn-sm" onclick="saveAllMedia()">💾 Lưu toàn bộ thay đổi Media</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Xem trước</th><th>Mã vị trí (Slot ID)</th><th>Loại</th><th>Đường dẫn tệp (src) &amp; Liên kết</th><th>Mô tả tiếng Việt (alt — chuẩn SEO)</th><th>Tải tệp thay thế</th></tr></thead>
+              <tbody>
+                ${slots.map((m) => {
+                  const idx = state.mediaSlots.findIndex(x => x.id === m.id);
+                  return `
+                    <tr>
+                      <td>
+                        ${m.src ? `<img class="media-thumb" src="${esc(mediaThumbSrc(m))}" onerror="this.src='/favicon.svg'">` : `<div class="media-thumb" style="display:grid;place-items:center;color:#fff;font-size:11px">Trống</div>`}
+                      </td>
+                      <td>
+                        <code>${esc(m.id)}</code>
+                        <div style="color:var(--muted);font-size:11.5px;margin-top:3px">${esc(m.purpose)} (${esc(m.ratio)})</div>
+                        ${m.width ? `<div style="color:var(--teal);font-size:11px;font-weight:700">${m.width}×${m.height} px</div>` : ""}
+                      </td>
+                      <td><span class="pill pill-archived">${esc(m.kind)}</span></td>
+                      <td style="min-width:230px">
+                        <input class="input" value="${esc(m.src)}" onchange="state.mediaSlots[${idx}].src=this.value" placeholder="media/...">
+                        ${m.kind === "youtube" ? `<input class="input" style="margin-top:4px" value="${esc(m.href || "")}" onchange="state.mediaSlots[${idx}].href=this.value" placeholder="https://www.youtube.com/watch?v=...">` : ""}
+                      </td>
+                      <td style="min-width:240px">
+                        <textarea rows="2" onchange="state.mediaSlots[${idx}].alt=this.value">${esc(m.alt || "")}</textarea>
+                      </td>
+                      <td>
+                        ${m.id !== "logo" ? `
+                          <label class="btn btn-outline btn-sm" style="cursor:pointer">
+                            📤 Tải lên
+                            <input type="file" accept="image/*,video/mp4" style="display:none" onchange="uploadSlotMedia(${idx}, this)">
+                          </label>
+                        ` : `<span style="font-size:11px;color:var(--muted)">Logo cố định</span>`}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.uploadSlotMedia = async function(idx, input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const slot = state.mediaSlots[idx];
+      const curDir = slot.src && slot.src.includes("/") ? slot.src.slice(0, slot.src.lastIndexOf("/")) : "media";
+      try {
+        showToast("Đang tải lên và chuẩn hóa tệp...");
+        const base64 = await fileToBase64(file);
+        const res = await api("/upload", { method: "POST", body: JSON.stringify({ folder: curDir, fileName: file.name, base64 }) });
+        slot.src = res.src;
+        if (res.width) { slot.width = res.width; slot.height = res.height; }
+        showToast("Đã cập nhật " + res.src + " — Bấm 'Lưu toàn bộ thay đổi Media' để ghi nhận.");
+        render();
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.saveAllMedia = async function() {
+      try {
+        await api("/media", { method: "PUT", body: JSON.stringify({ mediaSlots: state.mediaSlots }) });
+        showToast("Đã lưu cấu hình 28+ vị trí Media (Bấm 'Xuất bản lên Web' để áp dụng).");
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    /* ---------------- 8. CẤU HÌNH, TÀI KHOẢN & SAO LƯU ---------------- */
+    function renderSettings() {
+      const cfg = state.config;
+      const ig = state.integrations || {};
+      if (!cfg) return `<div class="card">Đang tải cấu hình...</div>`;
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Thông tin Liên hệ &amp; Cộng đồng Zalo</h2></div>
+            <div class="grid-2">
+              <div class="field"><label>Tên thương hiệu</label><input id="c-bname" class="input" value="${esc(cfg.brand?.name)}"></div>
+              <div class="field"><label>Tên miền</label><input id="c-bdom" class="input" value="${esc(cfg.brand?.domain)}"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Số điện thoại hiển thị</label><input id="c-pdisp" class="input" value="${esc(cfg.contact?.phoneDisplay)}"></div>
+              <div class="field"><label>Số điện thoại gọi (tel:)</label><input id="c-ptel" class="input" value="${esc(cfg.contact?.phoneTel)}"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Email liên hệ</label><input id="c-mail" class="input" value="${esc(cfg.contact?.email)}"></div>
+              <div class="field"><label>Liên kết Zalo cá nhân</label><input id="c-zalo" class="input" value="${esc(cfg.contact?.zalo)}"></div>
+            </div>
+            <div class="field"><label>Tên nhóm Zalo cộng đồng</label><input id="c-zname" class="input" value="${esc(cfg.zaloGroups?.[0]?.name || "")}"></div>
+            <div class="field"><label>Link nhóm Zalo cộng đồng</label><input id="c-zurl" class="input" value="${esc(cfg.zaloGroups?.[0]?.url || "")}"></div>
+            <div class="field"><label>Mô tả nhóm Zalo</label><textarea id="c-zdesc" rows="2">${esc(cfg.zaloGroups?.[0]?.desc || "")}</textarea></div>
+
+            <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+            <h3 style="font-size:14px;margin:0 0 12px">Tích hợp Thông báo Telegram &amp; Đồng bộ GitHub</h3>
+            <div class="grid-2">
+              <div class="field"><label>Telegram Bot Token (bắn tin khi có Lead mới)</label><input id="ig-tg-tok" class="input" type="password" value="${esc(ig.telegramBotToken || "")}" placeholder="123456:ABC-DEF..."></div>
+              <div class="field"><label>Telegram Chat ID</label><input id="ig-tg-chat" class="input" value="${esc(ig.telegramChatId || "")}" placeholder="vd: -100123456789"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>GitHub Personal Access Token (PAT)</label><input id="ig-gh-tok" class="input" type="password" value="${esc(ig.githubToken || "")}" placeholder="ghp_..."></div>
+              <div class="field"><label>GitHub Repository URL</label><input id="ig-gh-repo" class="input" value="${esc(ig.githubRepo || "")}"></div>
+            </div>
+            <button class="btn btn-ember" onclick="saveSiteConfig()">💾 Lưu Cấu hình &amp; Tích hợp</button>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-head"><h2 class="card-title">Quản lý Tài khoản &amp; Phân quyền</h2></div>
+              <div class="grid-2">
+                <div class="field"><label>Đổi mật khẩu tài khoản hiện tại (${esc(state.user?.username)})</label><input id="u-newpass" class="input" type="password" placeholder="Nhập mật khẩu mới (>= 6 ký tự)"></div>
+                <div class="field" style="display:flex;align-items:flex-end"><button class="btn btn-ink" onclick="changeMyPassword()">🔐 Cập nhật mật khẩu</button></div>
+              </div>
+              <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+              <h3 style="font-size:13.5px;margin:0 0 10px">Thêm tài khoản quản trị / biên tập viên</h3>
+              <div class="grid-3">
+                <input id="nu-user" class="input" placeholder="username (vd: editor1)">
+                <input id="nu-name" class="input" placeholder="Tên hiển thị">
+                <select id="nu-role"><option value="editor">Editor (Biên tập viên)</option><option value="admin">Admin (Toàn quyền)</option></select>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <input id="nu-pass" class="input" type="password" placeholder="Mật khẩu khởi tạo">
+                <button class="btn btn-outline" onclick="createUser()">+ Tạo tài khoản</button>
+              </div>
+              <div class="table-wrap" style="margin-top:12px">
+                <table>
+                  <thead><tr><th>Username</th><th>Tên hiển thị</th><th>Vai trò</th><th>Thao tác</th></tr></thead>
+                  <tbody>
+                    ${state.users.map(u => `
+                      <tr>
+                        <td><strong>${esc(u.username)}</strong></td>
+                        <td>${esc(u.display_name)}</td>
+                        <td><span class="pill ${u.role === 'admin' ? 'pill-new' : 'pill-contacted'}">${esc(u.role)}</span></td>
+                        <td>${u.username !== "admin" ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Xóa</button>` : "Mặc định"}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Bản sao lưu dữ liệu (Snapshots &amp; Rollback)</h2>
+                <button class="btn btn-outline btn-sm" onclick="createManualSnapshot()">+ Tạo bản sao lưu ngay</button>
+              </div>
+              <div class="table-wrap" style="max-height:220px;overflow-y:auto">
+                <table>
+                  <thead><tr><th>Mã bản sao lưu (Snapshot)</th><th>Thao tác</th></tr></thead>
+                  <tbody>
+                    ${state.snapshots.map(s => `
+                      <tr>
+                        <td><code>${esc(s)}</code></td>
+                        <td><button class="btn btn-outline btn-sm" onclick="restoreSnap('${esc(s)}')">⏪ Khôi phục bản này</button></td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.saveSiteConfig = async function() {
+      const cfg = JSON.parse(JSON.stringify(state.config));
+      cfg.brand.name = document.getElementById("c-bname").value.trim();
+      cfg.brand.domain = document.getElementById("c-bdom").value.trim();
+      cfg.contact.phoneDisplay = document.getElementById("c-pdisp").value.trim();
+      cfg.contact.phoneTel = document.getElementById("c-ptel").value.trim();
+      cfg.contact.email = document.getElementById("c-mail").value.trim();
+      cfg.contact.zalo = document.getElementById("c-zalo").value.trim();
+      cfg.registerEndpoint = "/api/register";
+      cfg.zaloGroups = [{
+        name: document.getElementById("c-zname").value.trim(),
+        url: document.getElementById("c-zurl").value.trim(),
+        desc: document.getElementById("c-zdesc").value.trim()
+      }];
+      const integrations = {
+        telegramBotToken: document.getElementById("ig-tg-tok").value.trim(),
+        telegramChatId: document.getElementById("ig-tg-chat").value.trim(),
+        githubToken: document.getElementById("ig-gh-tok").value.trim(),
+        githubRepo: document.getElementById("ig-gh-repo").value.trim()
+      };
+      try {
+        await api("/config", { method: "PUT", body: JSON.stringify({ config: cfg, integrations }) });
+        showToast("Đã lưu cấu hình hệ thống!");
+        switchTab("settings");
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    window.changeMyPassword = async function() {
+      const newPassword = document.getElementById("u-newpass").value;
+      try {
+        await api("/users", { method: "POST", body: JSON.stringify({ action: "change_password", newPassword }) });
+        document.getElementById("u-newpass").value = "";
+        showToast("Đã đổi mật khẩu thành công!");
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.createUser = async function() {
+      const username = document.getElementById("nu-user").value.trim();
+      const displayName = document.getElementById("nu-name").value.trim();
+      const role = document.getElementById("nu-role").value;
+      const password = document.getElementById("nu-pass").value;
+      try {
+        await api("/users", { method: "POST", body: JSON.stringify({ username, displayName, role, password }) });
+        showToast("Đã tạo tài khoản " + username);
+        switchTab("settings");
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.deleteUser = async function(id) {
+      if (!confirm("Xóa tài khoản này?")) return;
+      try {
+        await api("/users?id=" + id, { method: "DELETE" });
+        showToast("Đã xóa tài khoản.");
+        switchTab("settings");
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.createManualSnapshot = async function() {
+      try {
+        const res = await api("/snapshots", { method: "POST", body: JSON.stringify({ action: "create", label: "manual" }) });
+        showToast("Đã tạo bản sao lưu: " + res.id);
+        switchTab("settings");
+      } catch (e) { showToast(e.message, true); }
+    };
+    window.restoreSnap = async function(id) {
+      if (!confirm("Khôi phục toàn bộ nội dung về bản sao lưu " + id + " và xuất bản lại?")) return;
+      try {
+        await api("/snapshots", { method: "POST", body: JSON.stringify({ action: "restore", id }) });
+        showToast("Đã khôi phục và xuất bản thành công!");
+        switchTab("overview");
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    // Khởi chạy
+    if (state.token) {
+      switchTab("overview");
+    } else {
+      render();
+    }
+  </script>
+</body>
+</html>
